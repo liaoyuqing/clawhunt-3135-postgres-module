@@ -3,15 +3,17 @@
 //
 //   node scripts/check-negative.mjs [--tf <terraform>]
 //
-// It runs `terraform plan -var-file deletion-protection-off.tfvars` inside envs/prod and expects
+// It copies envs/prod and modules/postgres into a scratch directory (so the repository never gets
+// a .terraform hat), runs `terraform plan -var-file deletion-protection-off.tfvars` and expects
 // Terraform to refuse the run. Exit 0 means "rejected as expected"; exit 1 means the guard is gone.
 //
-// Why plan and not validate: Terraform evaluates variable validation rules when it builds a plan,
-// because only then are -var-file values known. `terraform validate` never reads tfvars, so the
-// negative fixture cannot fail there; this script also prints that validate still succeeds, and
-// then the plan run that must fail.
+// Why plan and not validate: Terraform evaluates variable validation rules when it reads the
+// variables, which happens when a plan is built, because only then are -var-file values known.
+// `terraform validate` never reads tfvars, so the negative fixture cannot fail there. The script
+// prints the validate result first, then the plan run that must fail.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -19,8 +21,18 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."
 const argv = process.argv.slice(2);
 const tfIndex = argv.indexOf("--tf");
 const terraform = tfIndex >= 0 ? argv[tfIndex + 1] : (process.env.TERRAFORM_BIN || "terraform");
-const prodDir = path.join(repoRoot, "envs", "prod");
 const fixture = "deletion-protection-off.tfvars";
+
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "pg3135-negative-"));
+for (const part of ["modules", "envs"]) {
+  fs.cpSync(path.join(repoRoot, part), path.join(scratch, part), { recursive: true });
+}
+const prodDir = path.join(scratch, "envs", "prod");
+
+if (!fs.existsSync(path.join(prodDir, fixture))) {
+  console.error("missing fixture " + fixture);
+  process.exit(1);
+}
 
 const run = (args) => spawnSync(terraform, args, {
   cwd: prodDir,
@@ -28,11 +40,6 @@ const run = (args) => spawnSync(terraform, args, {
   env: { ...process.env, TF_IN_AUTOMATION: "1" },
   maxBuffer: 64 * 1024 * 1024,
 });
-
-if (!fs.existsSync(path.join(prodDir, fixture))) {
-  console.error("missing fixture " + fixture);
-  process.exit(1);
-}
 
 const init = run(["init", "-backend=false", "-input=false", "-no-color"]);
 if (init.status !== 0) {
@@ -60,4 +67,5 @@ const rejected = checks.every(([, ok]) => ok);
 console.log(rejected
   ? `RESULT: REJECTED AS EXPECTED (exit=${plan.status})`
   : "RESULT: GUARD MISSING (the fixture was accepted)");
+fs.rmSync(scratch, { recursive: true, force: true });
 process.exit(rejected ? 0 : 1);
