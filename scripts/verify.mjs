@@ -371,9 +371,59 @@ check("A16", "plan summary announces 16 resources to add and nothing to change o
   return expected;
 }, "evidence/plan.txt");
 
+
+// ---------------------------------------------------------------------------
+// Phase 5b: configuration-level proof (independent of provider-computed values)
+// ---------------------------------------------------------------------------
+const configModule = planJson ? (planJson.configuration.root_module.module_calls.postgres || {}).module : null;
+const configBlocks = configModule ? Object.values(configModule.resources || {}) : [];
+const configAddresses = configBlocks.map((b) => b.address).filter(Boolean).sort();
+const configTypes = [...new Set(configAddresses.map((a) => a.split(".")[0]))].sort();
+
+check("A19", "configuration declares only the expected six resource blocks and no public endpoint", () => {
+  needPlan();
+  const expected = [
+    "alicloud_db_account.this",
+    "alicloud_db_account_privilege.app",
+    "alicloud_db_database.app",
+    "alicloud_db_instance.this",
+    "alicloud_kms_secret.account",
+    "random_password.account",
+  ];
+  if (JSON.stringify(configAddresses) !== JSON.stringify(expected)) throw new Error("configuration declares " + JSON.stringify(configAddresses));
+  const publicTypes = configTypes.filter((t) => /(public|connection|proxy)/i.test(t));
+  if (publicTypes.length) throw new Error("public endpoint types declared: " + publicTypes.join(","));
+  return "6 resource blocks: " + configTypes.join(", ");
+}, "evidence/plan.json");
+
+const instanceBlock = configBlocks.find((b) => b.address === "alicloud_db_instance.this");
+const instanceExpr = (instanceBlock && instanceBlock.expressions) || {};
+
+check("A20", "instance configuration never asks for a public connection string", () => {
+  needPlan();
+  if (!instanceBlock) throw new Error("instance block missing from configuration");
+  const forbidden = Object.keys(instanceExpr).filter((k) => /(connection_string|public|security_ip_type|security_ip_mode)/i.test(k) && k !== "security_ips");
+  if (forbidden.length) throw new Error("configuration sets " + forbidden.join(","));
+  const required = ["security_ips", "vswitch_id", "whitelist_network_type", "ssl_action", "deletion_protection", "zone_id_slave_a"];
+  const missing = required.filter((k) => !(k in instanceExpr));
+  if (missing.length) throw new Error("configuration is missing " + missing.join(","));
+  return "expressions: " + Object.keys(instanceExpr).length + ", none public; whitelist/ssl/zone all wired from code";
+}, "evidence/plan.json");
+
+check("A21", "whitelist comes from module input variables, never from a hard-coded address", () => {
+  needPlan();
+  const whitelistExpr = JSON.stringify(instanceExpr.security_ips || {});
+  if (!whitelistExpr.includes("local.whitelist_cidrs")) throw new Error("whitelist expression is " + whitelistExpr);
+  if (/\d+\.\d+\.\d+\.\d+/.test(whitelistExpr)) throw new Error("whitelist expression contains a literal address: " + whitelistExpr);
+  const moduleVars = Object.keys((planJson.configuration.root_module.module_calls.postgres || {}).module.variables || {});
+  for (const required of ["app_subnet_cidr", "bastion_cidr"]) {
+    if (!moduleVars.includes(required)) throw new Error("module does not take " + required + " as an input");
+  }
+  return "security_ips = local.whitelist_cidrs (no literal address); module inputs include app_subnet_cidr and bastion_cidr";
+}, "evidence/plan.json");
+
 // ---------------------------------------------------------------------------
 // Phase 6: prod environment (acceptance criterion 4)
-// ---------------------------------------------------------------------------
 const prodInit = tf(prodDir, ["init", "-backend=false", "-no-color", "-input=false"]);
 writeEvidence("logs/06-prod-init.log", prodInit.out + "\nexit=" + prodInit.code);
 check("T06", "terraform init -backend=false succeeds for envs/prod", () => {
@@ -440,7 +490,7 @@ check("T09", "static contract test suite passes on a clean copy", () => {
 // ---------------------------------------------------------------------------
 const failed = results.filter((r) => !r.ok);
 const acRows = [
-  ["AC1", "plan has no public connection string and the whitelist is only the application subnet plus the bastion range", "A01 A04 A05 A06 A07 A18", "evidence/plan.txt"],
+  ["AC1", "plan has no public connection string and the whitelist is only the application subnet plus the bastion range", "A01 A04 A05 A06 A07 A18 A19 A20 A21", "evidence/plan.txt"],
   ["AC2", "SELECT extname FROM pg_extension lists vector on PostgreSQL 16", "psql session on PG 16.16", "evidence/logs/psql-ac2.log + evidence/pg16-extensions.png"],
   ["AC3", "terraform output and plan never contain a plaintext password", "A11 A12 A15", "evidence/plan.json"],
   ["AC4", "prod with deletion_protection=false fails variable validation", "A17", "evidence/logs/09-prod-validation-negative.log"],

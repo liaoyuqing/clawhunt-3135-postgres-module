@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-11T14:07:18.655Z",
+  "generated_at": "2026-12-11T14:22:15.027Z",
   "terraform_version": "1.9.8",
   "node_version": "v26.13.1",
   "workspace": "D:\\tfwork3135\\vwork",
   "totals": {
-    "checks": 28,
-    "passed": 28,
+    "checks": 31,
+    "passed": 31,
     "failed": 0,
     "node_test": {
       "total": 17,
       "passed": 17,
       "failed": 0
     },
-    "grand_total": 45,
-    "grand_passed": 45
+    "grand_total": 48,
+    "grand_passed": 48
   },
   "checks": [
     {
@@ -176,6 +176,27 @@
       "ok": true,
       "detail": "Plan: 16 to add, 0 to change, 0 to destroy.",
       "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A19",
+      "title": "configuration declares only the expected six resource blocks and no public endpoint",
+      "ok": true,
+      "detail": "6 resource blocks: alicloud_db_account, alicloud_db_account_privilege, alicloud_db_database, alicloud_db_instance, alicloud_kms_secret, random_password",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A20",
+      "title": "instance configuration never asks for a public connection string",
+      "ok": true,
+      "detail": "expressions: 16, none public; whitelist/ssl/zone all wired from code",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A21",
+      "title": "whitelist comes from module input variables, never from a hard-coded address",
+      "ok": true,
+      "detail": "security_ips = local.whitelist_cidrs (no literal address); module inputs include app_subnet_cidr and bastion_cidr",
+      "evidence": "evidence/plan.json"
     },
     {
       "id": "T06",

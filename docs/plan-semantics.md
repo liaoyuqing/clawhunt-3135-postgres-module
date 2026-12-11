@@ -14,6 +14,9 @@ plan JSON. `scripts/verify.mjs` runs all of it and writes the evidence below.
 | A06 | `0.0.0.0/0` appears nowhere in the plan | `evidence/plan.json` |
 | A07 | The public connection prefix is provider-computed and unknown, never set by configuration | `evidence/plan.json` |
 | A18 | `whitelist_network_type=VPC`: enhanced whitelist, only VPC addresses can be listed | `evidence/plan.txt` |
+| A19 | Configuration declares only the six expected resource blocks, none public | `evidence/plan.json` |
+| A20 | Instance configuration sets no connection-string or public attribute; whitelist/SSL/zones all come from code | `evidence/plan.json` |
+| A21 | The whitelist expression references only `var.app_subnet_cidr` and `var.bastion_cidr` | `evidence/plan.json` |
 | A08 | Parameters: `max_connections`, `log_min_duration_statement=1000`, `timezone=Asia/Shanghai`, `rds.force_ssl=1` | `evidence/plan.txt` |
 | A09 | `ssl_action=Open` | `evidence/plan.txt` |
 | A10 | `deletion_protection=true` in dev | `evidence/plan.txt` |

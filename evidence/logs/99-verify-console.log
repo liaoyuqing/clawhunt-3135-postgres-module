@@ -21,6 +21,9 @@ PASS A13  database app_db is created with UTF8  :: data_base_name=app_db charact
 PASS A14  app_rw gets ReadWrite and app_ro gets ReadOnly on app_db  :: ReadOnly:app_ro, ReadWrite:app_rw
 PASS A15  outputs expose private host, port and secret names but no secret value  :: 8 outputs, no password-shaped value, private_host=(unknown until apply)
 PASS A16  plan summary announces 16 resources to add and nothing to change or destroy  :: Plan: 16 to add, 0 to change, 0 to destroy.
+PASS A19  configuration declares only the expected six resource blocks and no public endpoint  :: 6 resource blocks: alicloud_db_account, alicloud_db_account_privilege, alicloud_db_database, alicloud_db_instance, alicloud_kms_secret, random_password
+PASS A20  instance configuration never asks for a public connection string  :: expressions: 16, none public; whitelist/ssl/zone all wired from code
+PASS A21  whitelist comes from module input variables, never from a hard-coded address  :: security_ips = local.whitelist_cidrs (no literal address); module inputs include app_subnet_cidr and bastion_cidr
 PASS T06  terraform init -backend=false succeeds for envs/prod  :: init complete
 PASS T07  terraform validate succeeds for the correct prod variables  :: no errors
 PASS T08  prod plan succeeds and keeps deletion protection on  :: deletion_protection=true, whitelist=["10.30.10.0/24","10.30.250.0/24"]

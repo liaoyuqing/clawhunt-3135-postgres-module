@@ -1,20 +1,20 @@
-✔ module and environment directories are present (0.8891ms)
-✔ instance is PostgreSQL with a dual-zone high availability layout (0.32ms)
-✔ instance is attached to the data subnet vSwitch only (0.2042ms)
-✔ whitelist is exactly the application subnet plus the bastion range (0.1482ms)
-✔ module never requests a public connection string (0.1775ms)
-✔ postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL (0.1807ms)
-✔ deletion_protection is wired and prod must keep it true (0.1785ms)
-✔ four database accounts are declared with the documented roles (0.2156ms)
-✔ passwords are generated and stored in KMS, never in outputs (0.2449ms)
-✔ outputs expose private host, port and credential secret names (0.1828ms)
-✔ backup_retention_days is validated and passed through (0.1147ms)
-✔ extension SQL installs vector, pg_trgm and pgcrypto idempotently (0.074ms)
-✔ monitoring SQL grants pg_monitor to the monitor account (0.4128ms)
-✔ provider credentials are only read from the environment (0.6298ms)
-✔ repository contains no platform key or bearer token (5.7654ms)
-✔ envs/prod carries its own deletion-protection guard (0.1795ms)
-✔ the negative reproduction script is shipped and wired into npm scripts (0.1679ms)
+✔ module and environment directories are present (1.418ms)
+✔ instance is PostgreSQL with a dual-zone high availability layout (0.4306ms)
+✔ instance is attached to the data subnet vSwitch only (0.2212ms)
+✔ whitelist is exactly the application subnet plus the bastion range (0.2077ms)
+✔ module never requests a public connection string (0.2446ms)
+✔ postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL (0.2537ms)
+✔ deletion_protection is wired and prod must keep it true (0.2607ms)
+✔ four database accounts are declared with the documented roles (0.3083ms)
+✔ passwords are generated and stored in KMS, never in outputs (0.3066ms)
+✔ outputs expose private host, port and credential secret names (0.2456ms)
+✔ backup_retention_days is validated and passed through (0.1235ms)
+✔ extension SQL installs vector, pg_trgm and pgcrypto idempotently (0.0832ms)
+✔ monitoring SQL grants pg_monitor to the monitor account (0.0454ms)
+✔ provider credentials are only read from the environment (1.3096ms)
+✔ repository contains no platform key or bearer token (6.5998ms)
+✔ envs/prod carries its own deletion-protection guard (0.3014ms)
+✔ the negative reproduction script is shipped and wired into npm scripts (0.2596ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -22,4 +22,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 288.7456
+ℹ duration_ms 253.8402

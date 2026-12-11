@@ -82,6 +82,8 @@ sql/01_extensions.sql      CREATE EXTENSION vector / pg_trgm / pgcrypto (run as 
 sql/02_monitor_role.sql    GRANT pg_monitor TO monitor
 sql/99_verify.sql          assertions: server version 16, the three extensions present
 scripts/verify.mjs         the pipeline: fmt, init, validate, plan, plan-semantics asserts, node:test
+scripts/check-negative.mjs AC4 reproduction: validate plus the rejected plan
+scripts/ac2-collect.sh     AC2 collector to run on the bastion (psql, extensions, extname listing)
 tests/module_contract.test.mjs   15 contract tests over the Terraform and SQL sources
 docs/                      parameters, plan semantics, rollback, bastion runbook
 evidence/                  plan.txt, plan.json, check logs, psql log, screenshot
@@ -126,7 +128,7 @@ run is green (see `evidence/test-report.json`, `evidence/logs/99-verify-console.
 
 | AC | How it is proven | Evidence |
 | --- | --- | --- |
-| 1. Plan shows no public connection string; whitelist holds only the application subnet and the bastion range | `plan -out` then `show -json`; asserts `security_ips == [10.20.10.0/24, 10.20.250.0/24]`, `whitelist_network_type = VPC` (enhanced VPC-mode whitelist), no public-endpoint resource, `connection_string_prefix` never set by configuration | `evidence/plan.json`, `evidence/plan.txt`, checks A01 A04 A05 A06 A07 A18 in `evidence/checks/ac-states.log` |
+| 1. Plan shows no public connection string; whitelist holds only the application subnet and the bastion range | `plan -out` then `show -json`; asserts `security_ips == [10.20.10.0/24, 10.20.250.0/24]`, `whitelist_network_type = VPC` (enhanced VPC-mode whitelist), no public-endpoint resource, `connection_string_prefix` never set by configuration | `evidence/plan.json`, `evidence/plan.txt`, checks A01 A04 A05 A06 A07 A18 A19 A20 A21 in `evidence/checks/ac-states.log` |
 | 2. `SELECT extname FROM pg_extension` on PostgreSQL 16 shows `vector` | Real psql session against PostgreSQL 16.16 with pgvector 0.8.7: `01_extensions.sql` creates the three extensions, then `SELECT extname ...` lists `pg_trgm, pgcrypto, plpgsql, vector`; `99_verify.sql` exits 0 | `evidence/logs/psql-ac2.log`, `evidence/pg16-extensions.png` |
 | 3. No plaintext password in output or plan | Passwords come from `random_password` and are stored in `alicloud_kms_secret`; `account_password` and `secret_data` are unknown until apply, and no output carries a value | checks A11 A12 A15, `evidence/plan.json` |
 | 4. `deletion_protection = false` in prod is rejected | Negative fixture `envs/prod/deletion-protection-off.tfvars`, guarded twice (module variable validation and an `envs/prod` variable validation fed by the tfvars): `plan` exits 1 with `Error: Invalid value for variable` and `environment=prod requires deletion_protection=true`. Reproduce with `node scripts/check-negative.mjs` | `evidence/logs/09-prod-validation-negative.log`, check A17 |
@@ -180,7 +182,7 @@ Full walkthrough, screenshot requirement and troubleshooting: `docs/runbooks/bas
 | --- | --- |
 | `evidence/plan.txt` | Human-readable plan of `envs/dev` |
 | `evidence/plan.json` | `terraform show -json` of the same plan, used by the assertions |
-| `evidence/checks/ac-states.log` | One line per acceptance criterion; the per-check lines are in `evidence/logs/99-verify-console.log` (A01-A18) |
+| `evidence/checks/ac-states.log` | One line per acceptance criterion; the per-check lines are in `evidence/logs/99-verify-console.log` (A01-A21) |
 | `evidence/test-report.json` | Machine-readable result of the pipeline and the contract tests |
 | `evidence/logs/` | Raw logs: terraform version, fmt, init, validate, plan, negative validate, node test, psql session |
 | `evidence/pg16-extensions.png` | 1600 px wide rendering of `evidence/logs/psql-ac2.log` (AC2) |
