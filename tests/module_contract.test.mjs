@@ -156,3 +156,13 @@ test("the negative reproduction script is shipped and wired into npm scripts", (
   const pkg = JSON.parse(read("package.json"));
   assert.match(pkg.scripts["check:negative"], /check-negative\.mjs/);
 });
+
+test("the bastion collector script runs the acceptance queries", () => {
+  const src = read("scripts", "ac2-collect.sh");
+  assert.match(src, /01_extensions\.sql/);
+  assert.match(src, /SELECT extname FROM pg_extension ORDER BY extname;/);
+  assert.match(src, /99_verify\.sql/);
+  assert.match(src, /PGSSLMODE/);
+  // A password may only arrive through a command substitution (KMS read), never as a literal.
+  assert.ok(!/PGPASSWORD=["']?[A-Za-z0-9]/.test(src), "the collector must not embed a password literal");
+});

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // One-command reproduction of the prod deletion-protection guard (acceptance criterion 4).
 //
-//   node scripts/check-negative.mjs [--tf <terraform>]
+//   node scripts/check-negative.mjs [--tf <terraform>] [--work <scratch-root>]
 //
 // It copies envs/prod and modules/postgres into a scratch directory (so the repository never gets
 // a .terraform hat), runs `terraform plan -var-file deletion-protection-off.tfvars` and expects
@@ -23,7 +23,11 @@ const tfIndex = argv.indexOf("--tf");
 const terraform = tfIndex >= 0 ? argv[tfIndex + 1] : (process.env.TERRAFORM_BIN || "terraform");
 const fixture = "deletion-protection-off.tfvars";
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "pg3135-negative-"));
+// --work lets CI keep the scratch copy on a disk with room for the provider (300 MB+).
+const workIndex = argv.indexOf("--work");
+const scratchRoot = workIndex >= 0 ? path.resolve(argv[workIndex + 1]) : os.tmpdir();
+fs.mkdirSync(scratchRoot, { recursive: true });
+const scratch = fs.mkdtempSync(path.join(scratchRoot, "pg3135-negative-"));
 for (const part of ["modules", "envs"]) {
   fs.cpSync(path.join(repoRoot, part), path.join(scratch, part), { recursive: true });
 }

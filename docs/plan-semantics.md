@@ -50,5 +50,5 @@ The guard exists three times, on purpose:
 2. the module `variable "deletion_protection"` validation (cross-variable against `var.environment`),
 3. a `lifecycle.precondition` on the instance (last line of defence during plan).
 
-`node scripts/check-negative.mjs --tf <terraform>` runs validate and then the rejected plan and prints
+`node scripts/check-negative.mjs --tf <terraform> --work <scratch-dir>` runs validate and then the rejected plan and prints
 `RESULT: REJECTED AS EXPECTED (exit=1)`.

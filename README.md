@@ -102,7 +102,7 @@ node --test tests/
 node scripts/verify.mjs --tf <path-to-terraform> --work <scratch-dir> --evidence evidence
 
 # acceptance criterion 4, one command (needs terraform + provider plugins)
-node scripts/check-negative.mjs --tf <path-to-terraform>
+node scripts/check-negative.mjs --tf <path-to-terraform> --work <scratch-dir>
 # RESULT: REJECTED AS EXPECTED (exit=1)
 
 # what the examples look like by hand
