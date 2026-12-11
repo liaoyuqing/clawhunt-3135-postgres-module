@@ -1,0 +1,216 @@
+{
+  "generated_at": "2026-12-11T13:39:29.562Z",
+  "terraform_version": "1.9.8",
+  "node_version": "v26.13.1",
+  "workspace": "D:\\tfwork3135\\vwork",
+  "totals": {
+    "checks": 28,
+    "passed": 28,
+    "failed": 0,
+    "node_test": {
+      "total": 15,
+      "passed": 15,
+      "failed": 0
+    },
+    "grand_total": 43,
+    "grand_passed": 43
+  },
+  "checks": [
+    {
+      "id": "T00",
+      "title": "terraform binary is available (module requires >= 1.9)",
+      "ok": true,
+      "detail": "terraform v1.9.8",
+      "evidence": "evidence/logs/00-terraform-version.log"
+    },
+    {
+      "id": "T01",
+      "title": "every terraform file is canonically formatted",
+      "ok": true,
+      "detail": "terraform fmt -check clean",
+      "evidence": "evidence/logs/01-fmt.log"
+    },
+    {
+      "id": "T02",
+      "title": "terraform init -backend=false succeeds for envs/dev",
+      "ok": true,
+      "detail": "init complete",
+      "evidence": "evidence/logs/03-dev-init.log"
+    },
+    {
+      "id": "T03",
+      "title": "terraform validate succeeds for envs/dev with no diagnostics",
+      "ok": true,
+      "detail": "no errors, no warnings",
+      "evidence": "evidence/logs/04-dev-validate.log"
+    },
+    {
+      "id": "T04",
+      "title": "terraform plan succeeds without cloud credentials (offline plan)",
+      "ok": true,
+      "detail": "plan built",
+      "evidence": "evidence/logs/05-dev-plan.log"
+    },
+    {
+      "id": "T05",
+      "title": "plan output is archived in human and machine readable form",
+      "ok": true,
+      "detail": "evidence/plan.txt 15747 bytes, evidence/plan.json 44278 bytes",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A01",
+      "title": "plan creates no public endpoint resource of any kind",
+      "ok": true,
+      "detail": "16 managed resources, none of them public",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A02",
+      "title": "exactly one PostgreSQL 16 instance is created",
+      "ok": true,
+      "detail": "engine=PostgreSQL 16.0, action=create",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A03",
+      "title": "instance is HighAvailability across the two requested zones",
+      "ok": true,
+      "detail": "primary=cn-shanghai-e standby=cn-shanghai-f",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A04",
+      "title": "instance is attached to the data subnet vSwitch only",
+      "ok": true,
+      "detail": "vswitch_id=vsw-devdata01",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A05",
+      "title": "whitelist contains exactly the application subnet and the bastion range",
+      "ok": true,
+      "detail": "[\"10.20.10.0/24\",\"10.20.250.0/24\"]",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A06",
+      "title": "plan never mentions a wildcard CIDR",
+      "ok": true,
+      "detail": "no 0.0.0.0/0 anywhere in the plan",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A07",
+      "title": "configuration sets no public connection-string prefix",
+      "ok": true,
+      "detail": "prefix is provider-computed and unknown until apply, never set by configuration",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A18",
+      "title": "whitelist runs in VPC mode, so only VPC addresses can ever be whitelisted",
+      "ok": true,
+      "detail": "whitelist_network_type=VPC with 2 VPC CIDRs",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A08",
+      "title": "postgres parameters carry the required values",
+      "ok": true,
+      "detail": "{\"log_min_duration_statement\":\"1000\",\"max_connections\":\"500\",\"rds.force_ssl\":\"1\",\"timezone\":\"Asia/Shanghai\"}",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A09",
+      "title": "SSL channel is opened on the instance",
+      "ok": true,
+      "detail": "ssl_action=Open with rds.force_ssl=1",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A10",
+      "title": "deletion protection is on in the planned instance",
+      "ok": true,
+      "detail": "deletion_protection=true",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "A11",
+      "title": "four accounts are created and none carries a plaintext password",
+      "ok": true,
+      "detail": "4 accounts, account_password unknown until apply",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A12",
+      "title": "passwords are stored in four KMS secrets and never in plaintext",
+      "ok": true,
+      "detail": "4 secrets (appspace-dev-pg16-app_ro, appspace-dev-pg16-app_rw, appspace-dev-pg16-db_admin, appspace-dev-pg16-monitor), secret_data unknown until apply",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A13",
+      "title": "database app_db is created with UTF8",
+      "ok": true,
+      "detail": "data_base_name=app_db character_set=UTF8",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A14",
+      "title": "app_rw gets ReadWrite and app_ro gets ReadOnly on app_db",
+      "ok": true,
+      "detail": "ReadOnly:app_ro, ReadWrite:app_rw",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A15",
+      "title": "outputs expose private host, port and secret names but no secret value",
+      "ok": true,
+      "detail": "8 outputs, no password-shaped value, private_host=(unknown until apply)",
+      "evidence": "evidence/plan.json"
+    },
+    {
+      "id": "A16",
+      "title": "plan summary announces 16 resources to add and nothing to change or destroy",
+      "ok": true,
+      "detail": "Plan: 16 to add, 0 to change, 0 to destroy.",
+      "evidence": "evidence/plan.txt"
+    },
+    {
+      "id": "T06",
+      "title": "terraform init -backend=false succeeds for envs/prod",
+      "ok": true,
+      "detail": "init complete",
+      "evidence": "evidence/logs/06-prod-init.log"
+    },
+    {
+      "id": "T07",
+      "title": "terraform validate succeeds for the correct prod variables",
+      "ok": true,
+      "detail": "no errors",
+      "evidence": "evidence/logs/07-prod-validate.log"
+    },
+    {
+      "id": "T08",
+      "title": "prod plan succeeds and keeps deletion protection on",
+      "ok": true,
+      "detail": "deletion_protection=true, whitelist=[\"10.30.10.0/24\",\"10.30.250.0/24\"]",
+      "evidence": "evidence/logs/08-prod-plan.log"
+    },
+    {
+      "id": "A17",
+      "title": "prod with deletion_protection=false is rejected by variable validation",
+      "ok": true,
+      "detail": "exit=1, error type=Invalid value for variable, last line: ..\\..\\modules\\postgres\\variables.tf:82,3-13.",
+      "evidence": "evidence/logs/09-prod-validation-negative.log"
+    },
+    {
+      "id": "T09",
+      "title": "static contract test suite passes on a clean copy",
+      "ok": true,
+      "detail": "15 of 15 node:test cases passed",
+      "evidence": "evidence/logs/10-node-test.log"
+    }
+  ]
+}

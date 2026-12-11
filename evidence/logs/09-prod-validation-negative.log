@@ -1,0 +1,205 @@
+terraform plan -var-file deletion-protection-off.tfvars
+exit=1
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform planned the following actions, but then encountered a problem:
+
+  # module.postgres.alicloud_kms_secret.account["app_ro"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL app_ro password for appspace-prod-pg16"
+      + force_delete_without_recovery = false
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + recovery_window_in_days       = 30
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-prod-pg16-app_ro"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["app_rw"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL app_rw password for appspace-prod-pg16"
+      + force_delete_without_recovery = false
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + recovery_window_in_days       = 30
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-prod-pg16-app_rw"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["db_admin"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL db_admin password for appspace-prod-pg16"
+      + force_delete_without_recovery = false
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + recovery_window_in_days       = 30
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-prod-pg16-db_admin"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["monitor"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL monitor password for appspace-prod-pg16"
+      + force_delete_without_recovery = false
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + recovery_window_in_days       = 30
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-prod-pg16-monitor"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "prod"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.random_password.account["app_ro"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["app_rw"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["db_admin"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["monitor"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 8 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + backup_retention_days   = 90
+  + credential_secret_names = {
+      + app_ro   = "appspace-prod-pg16-app_ro"
+      + app_rw   = "appspace-prod-pg16-app_rw"
+      + db_admin = "appspace-prod-pg16-db_admin"
+      + monitor  = "appspace-prod-pg16-monitor"
+    }
+  + ha_zones                = [
+      + "cn-shanghai-e",
+      + "cn-shanghai-f",
+    ]
+
+Error: Invalid value for variable
+
+  on main.tf line 32, in module "postgres":
+  32:   deletion_protection   = var.deletion_protection
+    ├────────────────
+    │ var.deletion_protection is false
+    │ var.environment is "prod"
+
+environment=prod requires deletion_protection=true: a production PostgreSQL
+instance must never be deletable by accident.
+
+This was checked by the validation rule at
+..\..\modules\postgres\variables.tf:82,3-13.

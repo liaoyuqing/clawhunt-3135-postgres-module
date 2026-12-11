@@ -1,0 +1,395 @@
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # module.postgres.alicloud_db_account.this["app_ro"] will be created
+  + resource "alicloud_db_account" "this" {
+      + account_description   = "read-only reporting account"
+      + account_name          = "app_ro"
+      + account_password      = (sensitive value)
+      + account_type          = "Normal"
+      + db_instance_id        = (known after apply)
+      + description           = (known after apply)
+      + id                    = (known after apply)
+      + instance_id           = (known after apply)
+      + name                  = (known after apply)
+      + password              = (sensitive value)
+      + reset_permission_flag = false
+      + status                = (known after apply)
+      + type                  = (known after apply)
+    }
+
+  # module.postgres.alicloud_db_account.this["app_rw"] will be created
+  + resource "alicloud_db_account" "this" {
+      + account_description   = "application read-write account"
+      + account_name          = "app_rw"
+      + account_password      = (sensitive value)
+      + account_type          = "Normal"
+      + db_instance_id        = (known after apply)
+      + description           = (known after apply)
+      + id                    = (known after apply)
+      + instance_id           = (known after apply)
+      + name                  = (known after apply)
+      + password              = (sensitive value)
+      + reset_permission_flag = false
+      + status                = (known after apply)
+      + type                  = (known after apply)
+    }
+
+  # module.postgres.alicloud_db_account.this["db_admin"] will be created
+  + resource "alicloud_db_account" "this" {
+      + account_description   = "privileged DBA account (extension and role owner)"
+      + account_name          = "db_admin"
+      + account_password      = (sensitive value)
+      + account_type          = "Super"
+      + db_instance_id        = (known after apply)
+      + description           = (known after apply)
+      + id                    = (known after apply)
+      + instance_id           = (known after apply)
+      + name                  = (known after apply)
+      + password              = (sensitive value)
+      + reset_permission_flag = false
+      + status                = (known after apply)
+      + type                  = (known after apply)
+    }
+
+  # module.postgres.alicloud_db_account.this["monitor"] will be created
+  + resource "alicloud_db_account" "this" {
+      + account_description   = "monitoring account (pg_monitor role)"
+      + account_name          = "monitor"
+      + account_password      = (sensitive value)
+      + account_type          = "Normal"
+      + db_instance_id        = (known after apply)
+      + description           = (known after apply)
+      + id                    = (known after apply)
+      + instance_id           = (known after apply)
+      + name                  = (known after apply)
+      + password              = (sensitive value)
+      + reset_permission_flag = false
+      + status                = (known after apply)
+      + type                  = (known after apply)
+    }
+
+  # module.postgres.alicloud_db_account_privilege.app["app_ro"] will be created
+  + resource "alicloud_db_account_privilege" "app" {
+      + account_name = "app_ro"
+      + db_names     = [
+          + "app_db",
+        ]
+      + id           = (known after apply)
+      + instance_id  = (known after apply)
+      + privilege    = "ReadOnly"
+    }
+
+  # module.postgres.alicloud_db_account_privilege.app["app_rw"] will be created
+  + resource "alicloud_db_account_privilege" "app" {
+      + account_name = "app_rw"
+      + db_names     = [
+          + "app_db",
+        ]
+      + id           = (known after apply)
+      + instance_id  = (known after apply)
+      + privilege    = "ReadWrite"
+    }
+
+  # module.postgres.alicloud_db_database.app will be created
+  + resource "alicloud_db_database" "app" {
+      + character_set  = "UTF8"
+      + data_base_name = "app_db"
+      + description    = "Application database for appspace-dev-pg16"
+      + id             = (known after apply)
+      + instance_id    = (known after apply)
+      + name           = (known after apply)
+      + status         = (known after apply)
+    }
+
+  # module.postgres.alicloud_db_instance.this will be created
+  + resource "alicloud_db_instance" "this" {
+      + acl                        = (known after apply)
+      + auto_upgrade_minor_version = (known after apply)
+      + babelfish_port             = (known after apply)
+      + ca_type                    = (known after apply)
+      + category                   = "HighAvailability"
+      + collation                  = (known after apply)
+      + connection_string          = (known after apply)
+      + connection_string_prefix   = (known after apply)
+      + create_time                = (known after apply)
+      + db_instance_storage_type   = "cloud_essd"
+      + db_instance_type           = (known after apply)
+      + db_is_ignore_case          = (known after apply)
+      + db_time_zone               = (known after apply)
+      + deletion_protection        = true
+      + encryption_key             = (known after apply)
+      + engine                     = "PostgreSQL"
+      + engine_version             = "16.0"
+      + force_encryption           = (known after apply)
+      + force_restart              = false
+      + ha_config                  = (known after apply)
+      + id                         = (known after apply)
+      + instance_charge_type       = "Postpaid"
+      + instance_name              = "appspace-dev-pg16"
+      + instance_storage           = 50
+      + instance_type              = "pg.n2.2c.2m"
+      + maintain_time              = (known after apply)
+      + monitoring_period          = (known after apply)
+      + node_id                    = (known after apply)
+      + optimized_writes           = (known after apply)
+      + port                       = (known after apply)
+      + private_ip_address         = (known after apply)
+      + recovery_model             = (known after apply)
+      + replication_acl            = (known after apply)
+      + resource_group_id          = (known after apply)
+      + role_arn                   = (known after apply)
+      + security_group_id          = (known after apply)
+      + security_group_ids         = (known after apply)
+      + security_ip_mode           = "normal"
+      + security_ips               = [
+          + "10.20.10.0/24",
+          + "10.20.250.0/24",
+        ]
+      + server_cert                = (sensitive value)
+      + server_key                 = (known after apply)
+      + sql_collector_status       = (known after apply)
+      + ssl_action                 = "Open"
+      + ssl_connection_string      = (known after apply)
+      + ssl_status                 = (known after apply)
+      + status                     = (known after apply)
+      + tags                       = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + target_minor_version       = (known after apply)
+      + tcp_connection_type        = (known after apply)
+      + tde_status                 = (known after apply)
+      + templates                  = (known after apply)
+      + time_zone                  = (known after apply)
+      + vpc_id                     = (known after apply)
+      + vswitch_id                 = "vsw-devdata01"
+      + whitelist_network_type     = "VPC"
+      + zone_id                    = "cn-shanghai-e"
+      + zone_id_slave_a            = "cn-shanghai-f"
+      + zone_id_slave_b            = (known after apply)
+
+      + babelfish_config (known after apply)
+
+      + parameters {
+          + name  = "log_min_duration_statement"
+          + value = "1000"
+        }
+      + parameters {
+          + name  = "max_connections"
+          + value = "500"
+        }
+      + parameters {
+          + name  = "rds.force_ssl"
+          + value = "1"
+        }
+      + parameters {
+          + name  = "timezone"
+          + value = "Asia/Shanghai"
+        }
+
+      + pg_hba_conf (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["app_ro"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL app_ro password for appspace-dev-pg16"
+      + force_delete_without_recovery = true
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-dev-pg16-app_ro"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["app_rw"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL app_rw password for appspace-dev-pg16"
+      + force_delete_without_recovery = true
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-dev-pg16-app_rw"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["db_admin"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL db_admin password for appspace-dev-pg16"
+      + force_delete_without_recovery = true
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-dev-pg16-db_admin"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.alicloud_kms_secret.account["monitor"] will be created
+  + resource "alicloud_kms_secret" "account" {
+      + arn                           = (known after apply)
+      + create_time                   = (known after apply)
+      + description                   = "PostgreSQL monitor password for appspace-dev-pg16"
+      + force_delete_without_recovery = true
+      + id                            = (known after apply)
+      + planned_delete_time           = (known after apply)
+      + policy                        = (known after apply)
+      + secret_data                   = (sensitive value)
+      + secret_data_type              = "text"
+      + secret_name                   = "appspace-dev-pg16-monitor"
+      + secret_type                   = (known after apply)
+      + tags                          = {
+          + "Environment" = "dev"
+          + "ManagedBy"   = "terraform"
+          + "Module"      = "postgres"
+          + "Owner"       = "platform-team"
+          + "Ticket"      = "S2-INFRA-004"
+        }
+      + version_id                    = "v1"
+      + version_stages                = (known after apply)
+    }
+
+  # module.postgres.random_password.account["app_ro"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["app_rw"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["db_admin"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+  # module.postgres.random_password.account["monitor"] will be created
+  + resource "random_password" "account" {
+      + bcrypt_hash = (sensitive value)
+      + id          = (known after apply)
+      + length      = 32
+      + lower       = true
+      + min_lower   = 2
+      + min_numeric = 2
+      + min_special = 0
+      + min_upper   = 2
+      + number      = true
+      + numeric     = true
+      + result      = (sensitive value)
+      + special     = false
+      + upper       = true
+    }
+
+Plan: 16 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + backup_retention_days   = 14
+  + credential_secret_names = {
+      + app_ro   = "appspace-dev-pg16-app_ro"
+      + app_rw   = "appspace-dev-pg16-app_rw"
+      + db_admin = "appspace-dev-pg16-db_admin"
+      + monitor  = "appspace-dev-pg16-monitor"
+    }
+  + database_name           = "app_db"
+  + ha_zones                = [
+      + "cn-shanghai-e",
+      + "cn-shanghai-f",
+    ]
+  + instance_id             = (known after apply)
+  + private_host            = (known after apply)
+  + private_port            = (known after apply)
+  + whitelist_cidrs         = [
+      + "10.20.10.0/24",
+      + "10.20.250.0/24",
+    ]
+
+─────────────────────────────────────────────────────────────────────────────
+
+Saved the plan to: plan.bin
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "plan.bin"
+
+exit=0

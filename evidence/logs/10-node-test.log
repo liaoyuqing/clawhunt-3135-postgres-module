@@ -1,0 +1,23 @@
+✔ module and environment directories are present (4.2911ms)
+✔ instance is PostgreSQL with a dual-zone high availability layout (0.7362ms)
+✔ instance is attached to the data subnet vSwitch only (0.3424ms)
+✔ whitelist is exactly the application subnet plus the bastion range (0.262ms)
+✔ module never requests a public connection string (0.309ms)
+✔ postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL (0.3141ms)
+✔ deletion_protection is wired and prod must keep it true (0.2668ms)
+✔ four database accounts are declared with the documented roles (0.4325ms)
+✔ passwords are generated and stored in KMS, never in outputs (0.3787ms)
+✔ outputs expose private host, port and credential secret names (0.2742ms)
+✔ backup_retention_days is validated and passed through (0.15ms)
+✔ extension SQL installs vector, pg_trgm and pgcrypto idempotently (0.0962ms)
+✔ monitoring SQL grants pg_monitor to the monitor account (0.083ms)
+✔ provider credentials are only read from the environment (0.4814ms)
+✔ repository contains no platform key or bearer token (5.5003ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 472.944

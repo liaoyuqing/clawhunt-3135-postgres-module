@@ -1,0 +1,13 @@
+{
+  "name": "clawhunt-3135-postgres-module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Terraform module for a private, dual-AZ managed PostgreSQL 16 instance with pgvector",
+  "scripts": {
+    "test": "node --test tests/",
+    "verify": "node scripts/verify.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
