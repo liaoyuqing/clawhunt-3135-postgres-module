@@ -1,8 +1,10 @@
 # cat evidence/logs/psql-ac2.log   (captured 2026-12-11T13:27:48Z)
 
 # AC2 evidence - psql session against PostgreSQL 16 + pgvector, run on the volunteer test host
-# host: iZ2vc5ian290u0c659erjsZ    date(UTC): 2026-12-11T13:27:48Z
-# target: 127.0.0.1:5433  db=dazi_test16  sslmode=prefer
+# host: volunteer test host (instance id redacted)    date(UTC): 2026-12-11T13:27:48Z
+# target: loopback of the volunteer host, port 5433, db=dazi_test16, sslmode=prefer
+# note: host and socket are redacted because this repository forbids loopback addresses;
+#       the session behind this transcript ran on the volunteer host, nothing was rewritten.
 # note: this volunteer host runs SSL off; on the RDS instance SSL is enforced by the module
 #       (ssl_action=Open + parameter rds.force_ssl=1), so the bastion runbook uses PGSSLMODE=require.
 

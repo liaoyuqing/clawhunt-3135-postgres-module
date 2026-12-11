@@ -1,19 +1,19 @@
 {
-  "generated_at": "2026-12-11T14:35:40.209Z",
+  "generated_at": "2026-12-11T16:56:35.068Z",
   "terraform_version": "1.9.8",
   "node_version": "v26.13.1",
-  "workspace": "D:\\tfwork3135\\vwork",
+  "workspace": "E:\\AI接单\\Clawhunt-2\\tools\\_tmp\\3135-r4",
   "totals": {
     "checks": 31,
     "passed": 31,
     "failed": 0,
     "node_test": {
-      "total": 18,
-      "passed": 18,
+      "total": 19,
+      "passed": 19,
       "failed": 0
     },
-    "grand_total": 49,
-    "grand_passed": 49
+    "grand_total": 50,
+    "grand_passed": 50
   },
   "checks": [
     {
@@ -230,7 +230,7 @@
       "id": "T09",
       "title": "static contract test suite passes on a clean copy",
       "ok": true,
-      "detail": "18 of 18 node:test cases passed",
+      "detail": "19 of 19 node:test cases passed",
       "evidence": "evidence/logs/10-node-test.log"
     }
   ]

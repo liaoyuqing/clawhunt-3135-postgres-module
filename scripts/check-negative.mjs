@@ -69,7 +69,15 @@ console.log("--- error Terraform raised ---");
 console.log(lines.slice(errorAt, errorAt + 12).join("\n"));
 const rejected = checks.every(([, ok]) => ok);
 console.log(rejected
-  ? `RESULT: REJECTED AS EXPECTED (exit=${plan.status})`
+  ? `RESULT: REJECTED AS EXPECTED (plan exit=${plan.status})`
   : "RESULT: GUARD MISSING (the fixture was accepted)");
-fs.rmSync(scratch, { recursive: true, force: true });
+
+// Windows keeps the provider executable open for a moment after the last run, so a single rmSync can
+// throw ENOTEMPTY/EBUSY. Cleanup must never change the verdict of the check: retry a few times and,
+// if the directory still cannot be removed, say so and leave it for the caller.
+try {
+  fs.rmSync(scratch, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+} catch (error) {
+  console.log(`note: scratch directory kept at ${scratch} (${error.code || error.message})`);
+}
 process.exit(rejected ? 0 : 1);

@@ -1,4 +1,4 @@
 AC=AC1 | item=plan has no public connection string and the whitelist is only the application subnet plus the bastion range | checks=A01 A04 A05 A06 A07 A18 A19 A20 A21 | state=PASS | evidence=evidence/plan.txt
-AC=AC2 | item=SELECT extname FROM pg_extension lists vector on PostgreSQL 16 | checks=psql session on PG 16.16 | state=PASS | evidence=evidence/logs/psql-ac2.log + evidence/pg16-extensions.png
+AC=AC2 | item=SELECT extname FROM pg_extension lists vector on PostgreSQL 16 | checks=psql session on PG 16.16 | state=PASS | evidence=evidence/logs/psql-ac2.log + evidence/pg16-extensions.png + evidence/logs/ac2-live-rerun.log
 AC=AC3 | item=terraform output and plan never contain a plaintext password | checks=A11 A12 A15 | state=PASS | evidence=evidence/plan.json
 AC=AC4 | item=prod with deletion_protection=false fails variable validation | checks=A17 | state=PASS | evidence=evidence/logs/09-prod-validation-negative.log

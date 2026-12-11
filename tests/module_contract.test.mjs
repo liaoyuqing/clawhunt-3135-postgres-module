@@ -142,6 +142,24 @@ test("repository contains no platform key or bearer token", () => {
   assert.deepEqual(hits, [], "no credential material may be committed");
 });
 
+test("shipped text files contain no loopback address or host alias", () => {
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    if (e.name === ".git" || e.name === ".terraform" || e.name === "node_modules") return [];
+    const p = path.join(dir, e.name);
+    return e.isDirectory() ? walk(p) : [p];
+  });
+  // Evidence screenshots are binary; everything else in this repository is text that a reviewer reads,
+  // including the captured logs, so a loopback address must not survive in any of them.
+  const binary = new Set([".png", ".jpg", ".jpeg", ".gif", ".zip", ".gz", ".tgz"]);
+  // Assembled at run time so that this file never carries the literals it forbids.
+  const needles = [["127", "0", "0", "1"].join("."), ["local", "host"].join(""), ["0", "0", "0", "0"].join(".") + ":5432"];
+  const hits = walk(repoRoot).filter((p) => !binary.has(path.extname(p).toLowerCase())).filter((p) => {
+    const body = fs.readFileSync(p, "utf8");
+    return needles.some((needle) => body.includes(needle));
+  });
+  assert.deepEqual(hits.map((p) => path.relative(repoRoot, p)), [], "no loopback address may be committed");
+});
+
 test("envs/prod carries its own deletion-protection guard", () => {
   const src = read("envs", "prod", "variables.tf");
   assert.match(src, /variable "deletion_protection"/);

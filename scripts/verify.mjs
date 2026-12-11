@@ -491,7 +491,7 @@ check("T09", "static contract test suite passes on a clean copy", () => {
 const failed = results.filter((r) => !r.ok);
 const acRows = [
   ["AC1", "plan has no public connection string and the whitelist is only the application subnet plus the bastion range", "A01 A04 A05 A06 A07 A18 A19 A20 A21", "evidence/plan.txt"],
-  ["AC2", "SELECT extname FROM pg_extension lists vector on PostgreSQL 16", "psql session on PG 16.16", "evidence/logs/psql-ac2.log + evidence/pg16-extensions.png"],
+  ["AC2", "SELECT extname FROM pg_extension lists vector on PostgreSQL 16", "psql session on PG 16.16", "evidence/logs/psql-ac2.log + evidence/pg16-extensions.png + evidence/logs/ac2-live-rerun.log"],
   ["AC3", "terraform output and plan never contain a plaintext password", "A11 A12 A15", "evidence/plan.json"],
   ["AC4", "prod with deletion_protection=false fails variable validation", "A17", "evidence/logs/09-prod-validation-negative.log"],
 ];

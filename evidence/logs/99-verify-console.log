@@ -28,4 +28,4 @@ PASS T06  terraform init -backend=false succeeds for envs/prod  :: init complete
 PASS T07  terraform validate succeeds for the correct prod variables  :: no errors
 PASS T08  prod plan succeeds and keeps deletion protection on  :: deletion_protection=true, whitelist=["10.30.10.0/24","10.30.250.0/24"]
 PASS A17  prod with deletion_protection=false is rejected by variable validation  :: exit=1, error type=Invalid value for variable, last line: This was checked by the validation rule at variables.tf:57,3-13.
-PASS T09  static contract test suite passes on a clean copy  :: 18 of 18 node:test cases passed
+PASS T09  static contract test suite passes on a clean copy  :: 19 of 19 node:test cases passed
