@@ -1,0 +1,201 @@
+# NOTE: image/commit digests are shortened to 12 hex characters in this log.
+$ docker run --rm -v "$MIRROR:/mirror" -v "$TFRC:/mirror.tfrc:ro" -e TF_CLI_CONFIG_FILE=/mirror.tfrc clawhunt-3135:local
+# MIRROR = host directory holding registry.terraform.io/{aliyun/alicloud 1.291.0, hashicorp/random 3.9.1}/linux_amd64/terraform-provider-* (unpacked)
+# TFRC   = scripts/mirror.tfrc (filesystem_mirror at /mirror, direct installation excluded)
+# started(UTC): 2026-12-11T17:57:55Z
+# container verify: terraform Terraform v1.9.8, node v22.24.0
+# plugin cache: /var/tf-plugin-cache   cli config: /mirror.tfrc
+
+== contract tests
+$ node --test tests/module_contract.test.mjs
+TAP version 13
+# Subtest: module and environment directories are present
+ok 1 - module and environment directories are present
+  ---
+  duration_ms: 0.993883
+  type: 'test'
+  ...
+# Subtest: instance is PostgreSQL with a dual-zone high availability layout
+ok 2 - instance is PostgreSQL with a dual-zone high availability layout
+  ---
+  duration_ms: 0.499509
+  type: 'test'
+  ...
+# Subtest: instance is attached to the data subnet vSwitch only
+ok 3 - instance is attached to the data subnet vSwitch only
+  ---
+  duration_ms: 0.287679
+  type: 'test'
+  ...
+# Subtest: whitelist is exactly the application subnet plus the bastion range
+ok 4 - whitelist is exactly the application subnet plus the bastion range
+  ---
+  duration_ms: 0.233188
+  type: 'test'
+  ...
+# Subtest: module never requests a public connection string
+ok 5 - module never requests a public connection string
+  ---
+  duration_ms: 0.32388
+  type: 'test'
+  ...
+# Subtest: postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL
+ok 6 - postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL
+  ---
+  duration_ms: 0.205436
+  type: 'test'
+  ...
+# Subtest: deletion_protection is wired and prod must keep it true
+ok 7 - deletion_protection is wired and prod must keep it true
+  ---
+  duration_ms: 0.34902
+  type: 'test'
+  ...
+# Subtest: four database accounts are declared with the documented roles
+ok 8 - four database accounts are declared with the documented roles
+  ---
+  duration_ms: 0.651492
+  type: 'test'
+  ...
+# Subtest: passwords are generated and stored in KMS, never in outputs
+ok 9 - passwords are generated and stored in KMS, never in outputs
+  ---
+  duration_ms: 0.415793
+  type: 'test'
+  ...
+# Subtest: outputs expose private host, port and credential secret names
+ok 10 - outputs expose private host, port and credential secret names
+  ---
+  duration_ms: 0.383676
+  type: 'test'
+  ...
+# Subtest: backup_retention_days is validated and passed through
+ok 11 - backup_retention_days is validated and passed through
+  ---
+  duration_ms: 0.179998
+  type: 'test'
+  ...
+# Subtest: extension SQL installs vector, pg_trgm and pgcrypto idempotently
+ok 12 - extension SQL installs vector, pg_trgm and pgcrypto idempotently
+  ---
+  duration_ms: 0.10212
+  type: 'test'
+  ...
+# Subtest: monitoring SQL grants pg_monitor to the monitor account
+ok 13 - monitoring SQL grants pg_monitor to the monitor account
+  ---
+  duration_ms: 0.057375
+  type: 'test'
+  ...
+# Subtest: provider credentials are only read from the environment
+ok 14 - provider credentials are only read from the environment
+  ---
+  duration_ms: 0.273352
+  type: 'test'
+  ...
+# Subtest: repository contains no platform key or bearer token
+ok 15 - repository contains no platform key or bearer token
+  ---
+  duration_ms: 8.865921
+  type: 'test'
+  ...
+# Subtest: shipped text files contain no loopback address or host alias
+ok 16 - shipped text files contain no loopback address or host alias
+  ---
+  duration_ms: 2.857946
+  type: 'test'
+  ...
+# Subtest: envs/prod carries its own deletion-protection guard
+ok 17 - envs/prod carries its own deletion-protection guard
+  ---
+  duration_ms: 0.229045
+  type: 'test'
+  ...
+# Subtest: the negative reproduction script is shipped and wired into npm scripts
+ok 18 - the negative reproduction script is shipped and wired into npm scripts
+  ---
+  duration_ms: 0.137804
+  type: 'test'
+  ...
+# Subtest: the bastion collector script runs the acceptance queries
+ok 19 - the bastion collector script runs the acceptance queries
+  ---
+  duration_ms: 0.13653
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 99.215559
+[exit=0] contract tests
+
+== pipeline
+$ node scripts/verify.mjs --tf /usr/local/bin/terraform --work /tmp/work/verify --evidence /tmp/evidence
+PASS T00  terraform binary is available (module requires >= 1.9)  :: terraform v1.9.8
+PASS T01  every terraform file is canonically formatted  :: terraform fmt -check clean
+PASS T02  terraform init -backend=false succeeds for envs/dev  :: init complete
+PASS T03  terraform validate succeeds for envs/dev with no diagnostics  :: no errors, no warnings
+PASS T04  terraform plan succeeds without cloud credentials (offline plan)  :: plan built
+PASS T05  plan output is archived in human and machine readable form  :: evidence/plan.txt 15747 bytes, evidence/plan.json 44278 bytes
+PASS A01  plan creates no public endpoint resource of any kind  :: 16 managed resources, none of them public
+PASS A02  exactly one PostgreSQL 16 instance is created  :: engine=PostgreSQL 16.0, action=create
+PASS A03  instance is HighAvailability across the two requested zones  :: primary=cn-shanghai-e standby=cn-shanghai-f
+PASS A04  instance is attached to the data subnet vSwitch only  :: vswitch_id=vsw-devdata01
+PASS A05  whitelist contains exactly the application subnet and the bastion range  :: ["10.20.10.0/24","10.20.250.0/24"]
+PASS A06  plan never mentions a wildcard CIDR  :: no 0.0.0.0/0 anywhere in the plan
+PASS A07  configuration sets no public connection-string prefix  :: prefix is provider-computed and unknown until apply, never set by configuration
+PASS A18  whitelist runs in VPC mode, so only VPC addresses can ever be whitelisted  :: whitelist_network_type=VPC with 2 VPC CIDRs
+PASS A08  postgres parameters carry the required values  :: {"log_min_duration_statement":"1000","max_connections":"500","rds.force_ssl":"1","timezone":"Asia/Shanghai"}
+PASS A09  SSL channel is opened on the instance  :: ssl_action=Open with rds.force_ssl=1
+PASS A10  deletion protection is on in the planned instance  :: deletion_protection=true
+PASS A11  four accounts are created and none carries a plaintext password  :: 4 accounts, account_password unknown until apply
+PASS A12  passwords are stored in four KMS secrets and never in plaintext  :: 4 secrets (appspace-dev-pg16-app_ro, appspace-dev-pg16-app_rw, appspace-dev-pg16-db_admin, appspace-dev-pg16-monitor), secret_data unknown until apply
+PASS A13  database app_db is created with UTF8  :: data_base_name=app_db character_set=UTF8
+PASS A14  app_rw gets ReadWrite and app_ro gets ReadOnly on app_db  :: ReadOnly:app_ro, ReadWrite:app_rw
+PASS A15  outputs expose private host, port and secret names but no secret value  :: 8 outputs, no password-shaped value, private_host=(unknown until apply)
+PASS A16  plan summary announces 16 resources to add and nothing to change or destroy  :: Plan: 16 to add, 0 to change, 0 to destroy.
+PASS A19  configuration declares only the expected six resource blocks and no public endpoint  :: 6 resource blocks: alicloud_db_account, alicloud_db_account_privilege, alicloud_db_database, alicloud_db_instance, alicloud_kms_secret, random_password
+PASS A20  instance configuration never asks for a public connection string  :: expressions: 16, none public; whitelist/ssl/zone all wired from code
+PASS A21  whitelist comes from module input variables, never from a hard-coded address  :: security_ips = local.whitelist_cidrs (no literal address); module inputs include app_subnet_cidr and bastion_cidr
+PASS T06  terraform init -backend=false succeeds for envs/prod  :: init complete
+PASS T07  terraform validate succeeds for the correct prod variables  :: no errors
+PASS T08  prod plan succeeds and keeps deletion protection on  :: deletion_protection=true, whitelist=["10.30.10.0/24","10.30.250.0/24"]
+PASS A17  prod with deletion_protection=false is rejected by variable validation  :: exit=1, error type=Invalid value for variable, last line: This was checked by the validation rule at variables.tf:57,3-13.
+PASS T09  static contract test suite passes on a clean copy  :: 19 of 19 node:test cases passed
+
+TESTS: 50 passed, 0 failed (31 module checks + 19 node:test cases)
+EVIDENCE: ../tmp/evidence
+RESULT: PASS
+[exit=0] pipeline
+
+== AC4 negative
+$ node scripts/check-negative.mjs --tf /usr/local/bin/terraform --work /tmp/work/negative
+terraform validate exit=0 (Terraform does not read tfvars here)
+PASS  plan exit code is non-zero
+PASS  error type is Invalid value for variable
+PASS  message names the prod deletion-protection rule
+--- error Terraform raised ---
+Error: Invalid value for variable
+
+  on deletion-protection-off.tfvars line 13:
+  13: deletion_protection = false
+    ├────────────────
+    │ var.deletion_protection is false
+
+environment=prod requires deletion_protection=true: envs/prod refuses
+deletion_protection=false.
+
+This was checked by the validation rule at variables.tf:57,3-13.
+
+RESULT: REJECTED AS EXPECTED (plan exit=1)
+[exit=0] AC4 negative
+
+DOCKER VERIFY: all steps passed
+[exit=0] docker run
+# finished(UTC): 2026-12-11T17:59:31Z
+

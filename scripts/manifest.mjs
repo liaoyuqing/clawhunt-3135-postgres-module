@@ -53,11 +53,13 @@ const lines = [
   "",
   `Total: ${rows.length} files, ${totalBytes} bytes.`,
   "",
-  "The psql session in evidence/logs/psql-ac2.log was captured on the volunteer PostgreSQL",
-  "16.16 + pgvector 0.8.7 host named in its header (address redacted); evidence/pg16-extensions.png",
-  "is a rendering of that real log, and evidence/logs/ac2-live-rerun.log repeats the same",
-  "statements later with a different client. None of the three is a capture of the customer",
-  "bastion, which needs the cloud account the delivery does not have.",
+  "AC2 evidence comes in layers. evidence/logs/ac2-docker.log is a containerised PostgreSQL 16.16",
+  "+ pgvector run of exactly the SQL the collector sends; evidence/pg16-extensions.png is a",
+  "terminal-style rendering of that container transcript. evidence/logs/psql-ac2.log was captured",
+  "earlier on the volunteer PostgreSQL 16.16 + pgvector 0.8.7 host named in its header (address",
+  "redacted), and evidence/logs/ac2-live-rerun.log repeats the same statements with a different",
+  "client. None of them is a capture of the customer bastion, which needs the cloud account this",
+  "delivery does not have.",
   "",
 ];
 fs.writeFileSync(manifestPath, lines.join("\n"));

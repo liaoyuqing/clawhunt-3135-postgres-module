@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-11T16:56:35.068Z",
+  "generated_at": "2026-12-11T17:46:51.976Z",
   "terraform_version": "1.9.8",
   "node_version": "v26.13.1",
-  "workspace": "E:\\AI接单\\Clawhunt-2\\tools\\_tmp\\3135-r4",
+  "workspace": "E:\\AI接单\\Clawhunt-2\\tools\\_tmp\\3135-r5",
   "totals": {
     "checks": 31,
     "passed": 31,

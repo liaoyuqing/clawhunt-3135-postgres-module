@@ -1,0 +1,88 @@
+# AC2 evidence - PostgreSQL 16 + pgvector in a container
+# captured(UTC): 2026-12-11T17:35:01Z
+# image: pgvector/pgvector:pg16
+# image id: sha256:e6d8e5e37ceb
+# repo digest: sha256:e6d8e5e37ceb (shortened)
+# note: this is a container, not the customer bastion; the module + scripts/ac2-collect.sh
+#       are the same queries that must be run against the dev instance after apply.
+
+$ docker run -d --name ac2-pg16-382 -e POSTGRES_PASSWORD=*** -e POSTGRES_DB=app_db pgvector/pgvector:pg16
+[exit=0]
+# server ready after 1s: 1
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -A -t -c SELECT version();
+PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -v ON_ERROR_STOP=1 -f /sql/01_extensions.sql
+CREATE EXTENSION
+CREATE EXTENSION
+CREATE EXTENSION
+ extname  | extversion 
+----------+------------
+ pg_trgm  | 1.6
+ pgcrypto | 1.3
+ plpgsql  | 1.0
+ vector   | 1.0.0
+(4 rows)
+
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -c SELECT extname FROM pg_extension ORDER BY extname;
+ extname  
+----------
+ pg_trgm
+ pgcrypto
+ plpgsql
+ vector
+(4 rows)
+
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -c SELECT extname, extversion FROM pg_extension ORDER BY extname;
+ extname  | extversion 
+----------+------------
+ pg_trgm  | 1.6
+ pgcrypto | 1.3
+ plpgsql  | 1.0
+ vector   | 1.0.0
+(4 rows)
+
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -v ON_ERROR_STOP=1 -f /sql/99_verify.sql
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ extname  | extversion 
+----------+------------
+ pg_trgm  | 1.6
+ pgcrypto | 1.3
+ vector   | 1.0.0
+(3 rows)
+
+DO
+[exit=0]
+
+$ psql -c 'CREATE ROLE monitor'   (the module creates it; here it is created by hand)
+CREATE ROLE
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -v ON_ERROR_STOP=1 -f /sql/02_monitor_role.sql
+DO
+ member  | granted_role 
+---------+--------------
+ monitor | pg_monitor
+(1 row)
+
+[exit=0]
+
+$ docker exec ac2-pg16-382 psql -U postgres -d app_db -X -A -t -c SELECT count(*) FROM pg_roles WHERE rolname = 'monitor';
+1
+[exit=0]
+
+# end of session
+
+[exit=0] ac2-docker.sh

@@ -466,7 +466,11 @@ check("A17", "prod with deletion_protection=false is rejected by variable valida
 // ---------------------------------------------------------------------------
 // Phase 7: local test suite
 // ---------------------------------------------------------------------------
-const nodeTest = spawnSync(process.execPath, ["--test", "tests/"], { cwd: stage, encoding: "utf8", timeout: 300000, maxBuffer: 32 * 1024 * 1024 });
+// Explicit file list: `node --test <dir>` is not accepted by every Node version
+// (Node 22 rejects the directory), while a glob would need a shell.
+const testFiles = fs.readdirSync(path.join(stage, "tests")).filter((f) => f.endsWith(".test.mjs")).sort()
+  .map((f) => path.join("tests", f));
+const nodeTest = spawnSync(process.execPath, ["--test", ...testFiles], { cwd: stage, encoding: "utf8", timeout: 300000, maxBuffer: 32 * 1024 * 1024 });
 const nodeTestOut = (nodeTest.stdout || "") + (nodeTest.stderr || "");
 writeEvidence("logs/10-node-test.log", nodeTestOut);
 const statOf = (label) => {
@@ -491,7 +495,7 @@ check("T09", "static contract test suite passes on a clean copy", () => {
 const failed = results.filter((r) => !r.ok);
 const acRows = [
   ["AC1", "plan has no public connection string and the whitelist is only the application subnet plus the bastion range", "A01 A04 A05 A06 A07 A18 A19 A20 A21", "evidence/plan.txt"],
-  ["AC2", "SELECT extname FROM pg_extension lists vector on PostgreSQL 16", "psql session on PG 16.16", "evidence/logs/psql-ac2.log + evidence/pg16-extensions.png + evidence/logs/ac2-live-rerun.log"],
+  ["AC2", "SELECT extname FROM pg_extension lists vector on PostgreSQL 16", "psql session on PG 16.16", "evidence/logs/ac2-docker.log + evidence/logs/psql-ac2.log + evidence/logs/ac2-live-rerun.log + evidence/pg16-extensions.png"],
   ["AC3", "terraform output and plan never contain a plaintext password", "A11 A12 A15", "evidence/plan.json"],
   ["AC4", "prod with deletion_protection=false fails variable validation", "A17", "evidence/logs/09-prod-validation-negative.log"],
 ];

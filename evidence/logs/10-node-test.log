@@ -1,22 +1,22 @@
-✔ module and environment directories are present (2.7431ms)
-✔ instance is PostgreSQL with a dual-zone high availability layout (0.9058ms)
-✔ instance is attached to the data subnet vSwitch only (0.4809ms)
-✔ whitelist is exactly the application subnet plus the bastion range (0.3056ms)
-✔ module never requests a public connection string (0.2767ms)
-✔ postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL (0.346ms)
-✔ deletion_protection is wired and prod must keep it true (0.2877ms)
-✔ four database accounts are declared with the documented roles (0.3372ms)
-✔ passwords are generated and stored in KMS, never in outputs (0.4061ms)
-✔ outputs expose private host, port and credential secret names (0.3049ms)
-✔ backup_retention_days is validated and passed through (0.1753ms)
-✔ extension SQL installs vector, pg_trgm and pgcrypto idempotently (0.2038ms)
-✔ monitoring SQL grants pg_monitor to the monitor account (0.4605ms)
-✔ provider credentials are only read from the environment (1.1166ms)
-✔ repository contains no platform key or bearer token (8.5453ms)
-✔ shipped text files contain no loopback address or host alias (10.8835ms)
-✔ envs/prod carries its own deletion-protection guard (0.4586ms)
-✔ the negative reproduction script is shipped and wired into npm scripts (0.6226ms)
-✔ the bastion collector script runs the acceptance queries (0.4221ms)
+✔ module and environment directories are present (1.7922ms)
+✔ instance is PostgreSQL with a dual-zone high availability layout (0.6199ms)
+✔ instance is attached to the data subnet vSwitch only (0.5132ms)
+✔ whitelist is exactly the application subnet plus the bastion range (0.2975ms)
+✔ module never requests a public connection string (0.3418ms)
+✔ postgres parameters carry max_connections, 1000ms slow query log, Asia/Shanghai and forced SSL (0.3511ms)
+✔ deletion_protection is wired and prod must keep it true (0.3346ms)
+✔ four database accounts are declared with the documented roles (0.3619ms)
+✔ passwords are generated and stored in KMS, never in outputs (1.0902ms)
+✔ outputs expose private host, port and credential secret names (0.3674ms)
+✔ backup_retention_days is validated and passed through (0.1672ms)
+✔ extension SQL installs vector, pg_trgm and pgcrypto idempotently (0.111ms)
+✔ monitoring SQL grants pg_monitor to the monitor account (0.1285ms)
+✔ provider credentials are only read from the environment (0.6951ms)
+✔ repository contains no platform key or bearer token (12.5603ms)
+✔ shipped text files contain no loopback address or host alias (10.1462ms)
+✔ envs/prod carries its own deletion-protection guard (0.4967ms)
+✔ the negative reproduction script is shipped and wired into npm scripts (0.7098ms)
+✔ the bastion collector script runs the acceptance queries (0.4173ms)
 ℹ tests 19
 ℹ suites 0
 ℹ pass 19
@@ -24,4 +24,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 496.3559
+ℹ duration_ms 487.7665
