@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// One-command reproduction of the prod deletion-protection guard (acceptance criterion 4).
+//
+//   node scripts/check-negative.mjs [--tf <terraform>]
+//
+// It runs `terraform plan -var-file deletion-protection-off.tfvars` inside envs/prod and expects
+// Terraform to refuse the run. Exit 0 means "rejected as expected"; exit 1 means the guard is gone.
+//
+// Why plan and not validate: Terraform evaluates variable validation rules when it builds a plan,
+// because only then are -var-file values known. `terraform validate` never reads tfvars, so the
+// negative fixture cannot fail there; this script also prints that validate still succeeds, and
+// then the plan run that must fail.
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const argv = process.argv.slice(2);
+const tfIndex = argv.indexOf("--tf");
+const terraform = tfIndex >= 0 ? argv[tfIndex + 1] : (process.env.TERRAFORM_BIN || "terraform");
+const prodDir = path.join(repoRoot, "envs", "prod");
+const fixture = "deletion-protection-off.tfvars";
+
+const run = (args) => spawnSync(terraform, args, {
+  cwd: prodDir,
+  encoding: "utf8",
+  env: { ...process.env, TF_IN_AUTOMATION: "1" },
+  maxBuffer: 64 * 1024 * 1024,
+});
+
+if (!fs.existsSync(path.join(prodDir, fixture))) {
+  console.error("missing fixture " + fixture);
+  process.exit(1);
+}
+
+const init = run(["init", "-backend=false", "-input=false", "-no-color"]);
+if (init.status !== 0) {
+  console.error("terraform init failed, provider plugins are required:");
+  console.error((init.stderr || "").trim().split("\n").slice(-8).join("\n"));
+  process.exit(1);
+}
+
+const validate = run(["validate", "-no-color"]);
+console.log(`terraform validate exit=${validate.status} (Terraform does not read tfvars here)`);
+
+const plan = run(["plan", "-input=false", "-no-color", "-var-file", fixture]);
+const output = (plan.stderr || "") + (plan.stdout || "");
+const lines = output.trim().split("\n");
+const checks = [
+  ["plan exit code is non-zero", plan.status !== 0],
+  ["error type is Invalid value for variable", output.includes("Invalid value for variable")],
+  ["message names the prod deletion-protection rule", output.includes("environment=prod requires deletion_protection=true")],
+];
+for (const [label, ok] of checks) console.log(`${ok ? "PASS" : "FAIL"}  ${label}`);
+const errorAt = lines.findIndex((line) => line.startsWith("Error:"));
+console.log("--- error Terraform raised ---");
+console.log(lines.slice(errorAt, errorAt + 12).join("\n"));
+const rejected = checks.every(([, ok]) => ok);
+console.log(rejected
+  ? `RESULT: REJECTED AS EXPECTED (exit=${plan.status})`
+  : "RESULT: GUARD MISSING (the fixture was accepted)");
+process.exit(rejected ? 0 : 1);

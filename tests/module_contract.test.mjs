@@ -141,3 +141,18 @@ test("repository contains no platform key or bearer token", () => {
   });
   assert.deepEqual(hits, [], "no credential material may be committed");
 });
+
+test("envs/prod carries its own deletion-protection guard", () => {
+  const src = read("envs", "prod", "variables.tf");
+  assert.match(src, /variable "deletion_protection"/);
+  assert.match(src, /condition\s*=\s*var\.deletion_protection/);
+  assert.match(src, /environment=prod requires deletion_protection=true/);
+});
+
+test("the negative reproduction script is shipped and wired into npm scripts", () => {
+  const src = read("scripts", "check-negative.mjs");
+  assert.match(src, /Invalid value for variable/);
+  assert.match(src, /deletion-protection-off\.tfvars/);
+  const pkg = JSON.parse(read("package.json"));
+  assert.match(pkg.scripts["check:negative"], /check-negative\.mjs/);
+});

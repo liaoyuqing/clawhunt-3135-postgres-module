@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T13:39:29.562Z",
+  "generated_at": "2026-12-11T13:56:29.816Z",
   "terraform_version": "1.9.8",
   "node_version": "v26.13.1",
   "workspace": "D:\\tfwork3135\\vwork",
@@ -8,12 +8,12 @@
     "passed": 28,
     "failed": 0,
     "node_test": {
-      "total": 15,
-      "passed": 15,
+      "total": 17,
+      "passed": 17,
       "failed": 0
     },
-    "grand_total": 43,
-    "grand_passed": 43
+    "grand_total": 45,
+    "grand_passed": 45
   },
   "checks": [
     {
@@ -202,14 +202,14 @@
       "id": "A17",
       "title": "prod with deletion_protection=false is rejected by variable validation",
       "ok": true,
-      "detail": "exit=1, error type=Invalid value for variable, last line: ..\\..\\modules\\postgres\\variables.tf:82,3-13.",
+      "detail": "exit=1, error type=Invalid value for variable, last line: This was checked by the validation rule at variables.tf:57,3-13.",
       "evidence": "evidence/logs/09-prod-validation-negative.log"
     },
     {
       "id": "T09",
       "title": "static contract test suite passes on a clean copy",
       "ok": true,
-      "detail": "15 of 15 node:test cases passed",
+      "detail": "17 of 17 node:test cases passed",
       "evidence": "evidence/logs/10-node-test.log"
     }
   ]

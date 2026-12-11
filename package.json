@@ -5,7 +5,8 @@
   "description": "Terraform module for a private, dual-AZ managed PostgreSQL 16 instance with pgvector",
   "scripts": {
     "test": "node --test tests/",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "check:negative": "node scripts/check-negative.mjs"
   },
   "engines": {
     "node": ">=20"

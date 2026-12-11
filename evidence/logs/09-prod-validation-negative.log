@@ -192,14 +192,12 @@ Changes to Outputs:
 
 Error: Invalid value for variable
 
-  on main.tf line 32, in module "postgres":
-  32:   deletion_protection   = var.deletion_protection
+  on deletion-protection-off.tfvars line 13:
+  13: deletion_protection = false
     ├────────────────
     │ var.deletion_protection is false
-    │ var.environment is "prod"
 
-environment=prod requires deletion_protection=true: a production PostgreSQL
-instance must never be deletable by accident.
+environment=prod requires deletion_protection=true: envs/prod refuses
+deletion_protection=false.
 
-This was checked by the validation rule at
-..\..\modules\postgres\variables.tf:82,3-13.
+This was checked by the validation rule at variables.tf:57,3-13.

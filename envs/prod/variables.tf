@@ -50,6 +50,14 @@ variable "deletion_protection" {
   description = "Instance deletion protection. Must be true in prod."
   type        = bool
   default     = true
+
+  # Environment-level guard, independent of the module one. Terraform reads the tfvars file when a
+  # plan or apply starts, so setting deletion_protection = false in any -var-file of this directory
+  # is rejected here as well.
+  validation {
+    condition     = var.deletion_protection
+    error_message = "environment=prod requires deletion_protection=true: envs/prod refuses deletion_protection=false."
+  }
 }
 
 variable "backup_retention_days" {

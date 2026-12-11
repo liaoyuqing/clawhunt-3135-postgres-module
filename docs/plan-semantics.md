@@ -34,8 +34,18 @@ would start from, which is exactly what AC1 and AC3 need.
 
 ## Why AC4 is a plan-time error
 
-`terraform validate` cannot evaluate input variables, so cross-variable validation runs when a
-plan is built. The negative fixture `envs/prod/deletion-protection-off.tfvars` therefore fails
-`terraform plan -var-file ...` with `Invalid value for variable`, and the run stops before any
-resource is created. The same guard exists twice: in `variable "deletion_protection"` (module)
-and in a `lifecycle.precondition` on the instance.
+`terraform validate` never reads `*.tfvars`, so any validation that depends on a provided value is
+evaluated when Terraform reads the variables, that is when a plan is built (Terraform documentation:
+custom validation rules "are evaluated during `terraform plan` and `terraform apply`"). The negative
+fixture `envs/prod/deletion-protection-off.tfvars` therefore fails
+`terraform plan -var-file deletion-protection-off.tfvars` with `Error: Invalid value for variable`,
+pointing at the fixture line, and Terraform aborts before anything is created.
+
+The guard exists three times, on purpose:
+
+1. `envs/prod` own `variable "deletion_protection"` validation (single variable, fires on the tfvars value),
+2. the module `variable "deletion_protection"` validation (cross-variable against `var.environment`),
+3. a `lifecycle.precondition` on the instance (last line of defence during plan).
+
+`node scripts/check-negative.mjs --tf <terraform>` runs validate and then the rejected plan and prints
+`RESULT: REJECTED AS EXPECTED (exit=1)`.

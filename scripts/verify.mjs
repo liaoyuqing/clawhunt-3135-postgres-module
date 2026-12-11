@@ -94,6 +94,9 @@ function stageWorkspace() {
     fs.rmSync(path.join(workRoot, dir), { recursive: true, force: true });
     fs.cpSync(from, path.join(workRoot, dir), { recursive: true });
   }
+  // The contract tests also read package.json (npm script wiring), so it travels with the copy.
+  const pkg = path.join(repoRoot, "package.json");
+  if (fs.existsSync(pkg)) fs.cpSync(pkg, path.join(workRoot, "package.json"));
   return workRoot;
 }
 

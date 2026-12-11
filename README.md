@@ -99,6 +99,10 @@ node --test tests/
 # full pipeline: fmt, init -backend=false, validate, plan, plan-semantics, contract tests
 node scripts/verify.mjs --tf <path-to-terraform> --work <scratch-dir> --evidence evidence
 
+# acceptance criterion 4, one command (needs terraform + provider plugins)
+node scripts/check-negative.mjs --tf <path-to-terraform>
+# RESULT: REJECTED AS EXPECTED (exit=1)
+
 # what the examples look like by hand
 cd envs/dev
 export ALICLOUD_ACCESS_KEY=... ALICLOUD_SECRET_KEY=... ALICLOUD_REGION=cn-shanghai
@@ -125,7 +129,7 @@ run is green (see `evidence/test-report.json`, `evidence/logs/99-verify-console.
 | 1. Plan shows no public connection string; whitelist holds only the application subnet and the bastion range | `plan -out` then `show -json`; asserts `security_ips == [10.20.10.0/24, 10.20.250.0/24]`, `whitelist_network_type = VPC` (enhanced VPC-mode whitelist), no public-endpoint resource, `connection_string_prefix` never set by configuration | `evidence/plan.json`, `evidence/plan.txt`, checks A01 A04 A05 A06 A07 A18 in `evidence/checks/ac-states.log` |
 | 2. `SELECT extname FROM pg_extension` on PostgreSQL 16 shows `vector` | Real psql session against PostgreSQL 16.16 with pgvector 0.8.7: `01_extensions.sql` creates the three extensions, then `SELECT extname ...` lists `pg_trgm, pgcrypto, plpgsql, vector`; `99_verify.sql` exits 0 | `evidence/logs/psql-ac2.log`, `evidence/pg16-extensions.png` |
 | 3. No plaintext password in output or plan | Passwords come from `random_password` and are stored in `alicloud_kms_secret`; `account_password` and `secret_data` are unknown until apply, and no output carries a value | checks A11 A12 A15, `evidence/plan.json` |
-| 4. `deletion_protection = false` in prod is rejected | Negative fixture `envs/prod/deletion-protection-off.tfvars`: `plan` exits 1 with `Error: Invalid value for variable` and `environment=prod requires deletion_protection=true` | `evidence/logs/09-prod-validation-negative.log`, check A17 |
+| 4. `deletion_protection = false` in prod is rejected | Negative fixture `envs/prod/deletion-protection-off.tfvars`, guarded twice (module variable validation and an `envs/prod` variable validation fed by the tfvars): `plan` exits 1 with `Error: Invalid value for variable` and `environment=prod requires deletion_protection=true`. Reproduce with `node scripts/check-negative.mjs` | `evidence/logs/09-prod-validation-negative.log`, check A17 |
 
 About AC2: the target instance lives in the customer's cloud account and this delivery has no cloud
 credentials, so the psql session was executed against a volunteer PostgreSQL 16.16 + pgvector 0.8.7
